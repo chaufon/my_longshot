@@ -1,0 +1,27 @@
+<resources>
+    <string name="app_name">My Longshot</string>
+    <string name="tile_label">Long capture</string>
+    <string name="intro">Add the Long capture tile to Quick Settings. Tap it in any app, approve the capture, tap Start, scroll slowly up or down, then tap Stop.</string>
+    <string name="grant_overlay">Allow the floating button</string>
+    <string name="overlay_ok">Floating button allowed ✓</string>
+    <string name="add_tile">Add the Quick Settings tile</string>
+    <string name="add_tile_manual">Swipe down twice, tap Edit, and drag \"Long capture\" into the panel.</string>
+    <string name="capture_now">Start a capture</string>
+    <string name="last_capture">Open the last capture</string>
+    <string name="start">Start</string>
+    <string name="stop">Stop</string>
+    <string name="cancel">Cancel</string>
+    <string name="saving">Joining…</string>
+    <string name="too_fast">Too fast: scroll back</string>
+    <string name="notification">Screen capture in progress</string>
+    <string name="copy">Copy</string>
+    <string name="share">Share</string>
+    <string name="save">Save</string>
+    <string name="delete">Delete</string>
+    <string name="copied">Copied</string>
+    <string name="saved">Saved to Pictures/Long captures</string>
+    <string name="failed">Something went wrong: %s</string>
+    <string name="gap">The last part could not be joined and is missing.</string>
+    <string name="protected_screen">The image is black. This app probably blocks screen capture.</string>
+    <string name="size">%1$d × %2$d pixels</string>
+</resources>

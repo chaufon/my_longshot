@@ -1,0 +1,5 @@
+<resources>
+    <style name="App" parent="@android:style/Theme.DeviceDefault.DayNight" />
+    <style name="Popup" parent="@android:style/Theme.DeviceDefault.Light.Dialog.NoActionBar" />
+    <style name="Invisible" parent="@android:style/Theme.Translucent.NoTitleBar" />
+</resources>

@@ -1,0 +1,3 @@
+<resources>
+    <style name="Popup" parent="@android:style/Theme.DeviceDefault.Dialog.NoActionBar" />
+</resources>
