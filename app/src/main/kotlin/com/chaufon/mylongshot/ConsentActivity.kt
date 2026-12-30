@@ -6,14 +6,13 @@ import android.media.projection.MediaProjectionConfig
 import android.media.projection.MediaProjectionManager
 import android.os.Build
 import android.os.Bundle
-import android.provider.Settings
 
 /** Invisible screen that shows Android's own capture prompt, then starts the service. */
 class ConsentActivity : Activity() {
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
         if (state != null) return // recreated while the prompt is open; its result still arrives
-        if (!Settings.canDrawOverlays(this)) {
+        if (!Setup.canFloat(this)) {
             startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             finish()
             return

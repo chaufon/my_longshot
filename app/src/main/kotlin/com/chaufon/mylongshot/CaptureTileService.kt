@@ -8,7 +8,11 @@ import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 
 class CaptureTileService : TileService() {
+    override fun onTileAdded() { Settings(this).tileAdded = true }
+    override fun onTileRemoved() { Settings(this).tileAdded = false }
+
     override fun onStartListening() {
+        Settings(this).tileAdded = true
         qsTile?.apply {
             state = if (CaptureService.current == null) Tile.STATE_INACTIVE else Tile.STATE_ACTIVE
             updateTile()

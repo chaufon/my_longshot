@@ -25,7 +25,7 @@ class FloatingButton(context: Context, private val screenW: Int, private val scr
         contentDescription = context.getString(R.string.cancel)
     }
     private val view: LinearLayout = LinearLayout(context).apply {
-        background = GradientDrawable().apply { cornerRadius = 28 * dp; setColor(Color.rgb(27, 110, 90)) }
+        background = GradientDrawable().apply { cornerRadius = 28 * dp; setColor(GREEN) }
         addView(main)
         addView(cancel)
     }

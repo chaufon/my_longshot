@@ -35,6 +35,19 @@
             android:taskAffinity=".preview"
             android:theme="@style/Popup" />
 
+        <activity
+            android:name=".CropActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:label="@string/crop"
+            android:taskAffinity=".preview" />
+
+        <activity
+            android:name=".SettingsActivity"
+            android:exported="false"
+            android:label="@string/settings"
+            android:parentActivityName=".MainActivity" />
+
         <service
             android:name=".CaptureService"
             android:exported="false"
@@ -50,12 +63,5 @@
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
             </intent-filter>
         </service>
-
-        <!-- Read-only; an app can open an image only after you paste or share it there. -->
-        <provider
-            android:name=".ImageProvider"
-            android:authorities="com.chaufon.mylongshot.images"
-            android:exported="false"
-            android:grantUriPermissions="true" />
     </application>
 </manifest>

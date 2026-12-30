@@ -47,29 +47,15 @@ class RowStore(private val w: Int, private val temp: File) : RowSink, Closeable 
         filled = 0
     }
 
-    fun writePng(out: File, reversed: Boolean) {
+    fun writePng(out: OutputStream, reversed: Boolean) {
         if (filled > 0) writeBlock()
-        DataOutputStream(BufferedOutputStream(out.outputStream(), 1 shl 16)).use { stream ->
-            stream.writeLong(-0x76afb1b8f2f5e5f6L) // PNG signature
-            val header = java.nio.ByteBuffer.allocate(13)
-                .putInt(w).putInt(rows).put(8).put(2).put(0).put(0).put(0)
-            chunk(stream, "IHDR", header.array(), 13)
-            val level = Deflater(3)
-            val data = DeflaterOutputStream(IdatStream(stream), level, 1 shl 16)
-            val line = ByteArray(w * 3 + 1).also { it[0] = 2 } // filter "up": difference from the row above
-            var above = ByteArray(w * 3)
-            var current = ByteArray(w * 3)
-            for (n in 0 until rows) {
-                load(if (reversed) rows - 1 - n else n, current)
-                for (i in current.indices) line[i + 1] = (current[i] - above[i]).toByte()
-                data.write(line)
-                above = current.also { current = above }
-            }
-            data.finish()
-            data.flush()
-            level.end()
-            chunk(stream, "IEND", ByteArray(0), 0)
+        val png = PngWriter(out, w, rows)
+        val current = ByteArray(w * 3)
+        for (n in 0 until rows) {
+            load(if (reversed) rows - 1 - n else n, current)
+            png.row(current)
         }
+        png.finish()
     }
 
     private var loaded = -1
@@ -97,6 +83,37 @@ class RowStore(private val w: Int, private val temp: File) : RowSink, Closeable 
         temp.delete()
     }
 
+    private companion object { const val BLOCK = 128 }
+}
+
+/** Writes a PNG one row at a time, 3 bytes per pixel. Does not close [out]. */
+class PngWriter(out: OutputStream, w: Int, rows: Int) {
+    private val stream = DataOutputStream(BufferedOutputStream(out, 1 shl 16))
+    private val level = Deflater(3)
+    private val data = DeflaterOutputStream(IdatStream(stream), level, 1 shl 16)
+    private val line = ByteArray(w * 3 + 1).also { it[0] = 2 } // filter "up": difference from the row above
+    private val above = ByteArray(w * 3)
+
+    init {
+        stream.writeLong(-0x76afb1b8f2f5e5f6L) // PNG signature
+        val header = java.nio.ByteBuffer.allocate(13)
+            .putInt(w).putInt(rows).put(8).put(2).put(0).put(0).put(0)
+        chunk(stream, "IHDR", header.array(), 13)
+    }
+
+    fun row(rgb: ByteArray) {
+        for (i in above.indices) line[i + 1] = (rgb[i] - above[i]).toByte()
+        data.write(line)
+        System.arraycopy(rgb, 0, above, 0, above.size)
+    }
+
+    fun finish() {
+        data.finish()
+        level.end()
+        chunk(stream, "IEND", ByteArray(0), 0)
+        stream.flush()
+    }
+
     /** Wraps each buffer it receives in one IDAT chunk. */
     private class IdatStream(private val out: DataOutputStream) : OutputStream() {
         override fun write(b: Int) = write(byteArrayOf(b.toByte()), 0, 1)
@@ -106,8 +123,6 @@ class RowStore(private val w: Int, private val temp: File) : RowSink, Closeable 
     }
 
     private companion object {
-        const val BLOCK = 128
-
         fun chunk(out: DataOutputStream, type: String, data: ByteArray, len: Int) {
             val name = type.toByteArray(Charsets.US_ASCII)
             val crc = CRC32().apply { update(name); update(data, 0, len) }

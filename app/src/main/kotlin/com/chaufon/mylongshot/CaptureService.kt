@@ -15,6 +15,7 @@ import android.media.Image
 import android.media.ImageReader
 import android.media.projection.MediaProjection
 import android.media.projection.MediaProjectionManager
+import android.net.Uri
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.IBinder
@@ -24,7 +25,6 @@ import android.util.Log
 import android.view.Display
 import android.widget.Toast
 import java.io.File
-import java.io.IOException
 import java.nio.ByteOrder
 
 /**
@@ -53,6 +53,7 @@ class CaptureService : Service() {
     private var stitcher: Stitcher? = null
     private var mask: Mask? = null
     private var settling = true // the button is appearing or disappearing: keep the newest frame, don't join it
+    private var stopping = false
     private var hasNewest = false
     private var firstPending = true
     private var black = false
@@ -107,7 +108,7 @@ class CaptureService : Service() {
 
     private fun openDisplay() {
         val temp = File(cacheDir, "rows.tmp")
-        store = RowStore(width, temp).also { stitcher = Stitcher(width, height, it) }
+        store = RowStore(width, temp).also { stitcher = Stitcher(width, height, Settings(this).limit, it) }
         reader = ImageReader.newInstance(width, height, PixelFormat.RGBA_8888, 3).also {
             it.setOnImageAvailableListener({ r -> attempt { onFrame(r) } }, worker)
             display = projection?.createVirtualDisplay(
@@ -120,6 +121,7 @@ class CaptureService : Service() {
     private fun onFrame(reader: ImageReader) {
         val s = stitcher ?: return
         val image = reader.acquireLatestImage() ?: return
+        if (stopping && hasNewest) s.add(mask) // a newer frame came, so this one isn't the last
         image.use { copy(it, s.input) }
         if (firstPending) {
             firstPending = false
@@ -130,6 +132,7 @@ class CaptureService : Service() {
             hasNewest = true
         } else {
             val result = s.add(mask)
+            if (s.full) return stopAtLimit()
             if (result == Stitcher.Result.LOST) {
                 if (!warning) { warning = true; main.postDelayed(warn, WARN_MS) }
             } else if (warning) {
@@ -138,6 +141,12 @@ class CaptureService : Service() {
                 main.post { if (state == State.RECORDING) button?.showText(R.string.stop) }
             }
         }
+    }
+
+    private fun stopAtLimit() {
+        settling = true
+        stopping = true
+        main.post { stop(cleanEnd = true) }
     }
 
     private var warning = false
@@ -163,9 +172,9 @@ class CaptureService : Service() {
         }
         state = State.STOPPING
         if (cleanEnd) {
-            worker.post { settling = true; hasNewest = false }
+            worker.post { if (!stopping) { settling = true; stopping = true; hasNewest = false } }
             button?.hide()
-            main.postDelayed({ worker.post { finishImage() } }, SETTLE_MS)
+            main.postDelayed({ worker.post { finishImage() } }, END_MS)
         } else {
             worker.post { hasNewest = false; finishImage() }
         }
@@ -176,6 +185,8 @@ class CaptureService : Service() {
     private fun finishImage() {
         main.post { button?.showText(R.string.saving) }
         var gap = warning
+        var full = false
+        var image: Uri? = null
         val started = !firstPending
         attempt {
             display?.release()
@@ -184,11 +195,10 @@ class CaptureService : Service() {
             val rows = store
             if (failure == null && started && s != null && rows != null) {
                 if (hasNewest) gap = s.add(null, last = true) == Stitcher.Result.LOST
+                full = s.full
                 s.finish()
                 stitcher = null
-                val unfinished = File(cacheDir, "image.tmp")
-                rows.writePng(unfinished, s.reversed)
-                if (!unfinished.renameTo(Captures.newFile(this))) throw IOException("Could not store the image")
+                image = Captures.add(this) { rows.writePng(it, s.reversed) }
             }
         }
         store?.close()
@@ -197,10 +207,11 @@ class CaptureService : Service() {
         main.post {
             if (error != null) {
                 Toast.makeText(this, getString(R.string.failed, error.toString()), Toast.LENGTH_LONG).show()
-            } else if (started) {
+            } else if (image != null) {
                 startActivity(
-                    Intent(this, PreviewActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                        .putExtra(PreviewActivity.EXTRA_GAP, gap).putExtra(PreviewActivity.EXTRA_BLACK, black),
+                    Intent(this, PreviewActivity::class.java).setData(image).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        .putExtra(PreviewActivity.EXTRA_GAP, gap && !full).putExtra(PreviewActivity.EXTRA_FULL, full)
+                        .putExtra(PreviewActivity.EXTRA_BLACK, black),
                 )
             }
             // Android lets us open the pop-up because our button is on screen, so remove it afterwards.
@@ -277,6 +288,7 @@ class CaptureService : Service() {
     companion object {
         const val EXTRA_CONSENT = "consent"
         private const val SETTLE_MS = 300L
+        private const val END_MS = 700L // long enough for a scroll bar to fade before the last frame
         private const val WARN_MS = 500L
 
         /** The running capture, if any. Read and written on the main thread. */

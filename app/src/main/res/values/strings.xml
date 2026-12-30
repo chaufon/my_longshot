@@ -1,13 +1,11 @@
 <resources>
     <string name="app_name">My Longshot</string>
     <string name="tile_label">Long capture</string>
-    <string name="intro">Add the Long capture tile to Quick Settings. Tap it in any app, approve the capture, tap Start, scroll slowly up or down, then tap Stop.</string>
+    <string name="intro">Your captures will be listed here. To make one, tap the Long capture tile in any app, approve the capture, tap Start, scroll slowly up or down, then tap Stop.</string>
     <string name="grant_overlay">Allow the floating button</string>
-    <string name="overlay_ok">Floating button allowed ✓</string>
     <string name="add_tile">Add the Quick Settings tile</string>
     <string name="add_tile_manual">Swipe down twice, tap Edit, and drag \"Long capture\" into the panel.</string>
     <string name="capture_now">Start a capture</string>
-    <string name="last_capture">Open the last capture</string>
     <string name="start">Start</string>
     <string name="stop">Stop</string>
     <string name="cancel">Cancel</string>
@@ -19,9 +17,31 @@
     <string name="save">Save</string>
     <string name="delete">Delete</string>
     <string name="copied">Copied</string>
-    <string name="saved">Saved to Pictures/Long captures</string>
     <string name="failed">Something went wrong: %s</string>
     <string name="gap">The last part could not be joined and is missing.</string>
     <string name="protected_screen">The image is black. This app probably blocks screen capture.</string>
     <string name="size">%1$d × %2$d pixels</string>
+    <string name="stopped_at_limit">Stopped at the size limit. You can change it in the settings.</string>
+    <string name="gone">This picture no longer exists.</string>
+    <string name="unreadable">This picture can\'t be read.</string>
+    <string name="delete_question">Delete this picture from your phone?</string>
+    <string name="crop">Crop</string>
+    <string name="crop_help">Drag the handles at the top and bottom of the picture</string>
+    <string name="save_as">Save the crop</string>
+    <string name="save_as_detail">Keep the name to replace the picture. Change it to save a new one.</string>
+    <string name="settings">Settings</string>
+    <string name="limit">Size limit</string>
+    <string name="limit_detail">%s. A capture stops by itself at this height.</string>
+    <string name="pixels">%,d pixels</string>
+    <string name="no_limit">No limit</string>
+    <string name="folder">Where pictures are saved</string>
+    <string name="folder_detail">%s. Tap to open the folder.</string>
+    <string name="folder_empty">There are no captures yet.</string>
+    <string name="folder_no_app">No app on this phone can open the folder directly. Look for %s in your file explorer.</string>
+    <string name="overlay">Floating button</string>
+    <string name="overlay_ok">Allowed</string>
+    <string name="overlay_missing">Not allowed. Captures need it. Tap to allow it.</string>
+    <string name="tile">Quick Settings tile</string>
+    <string name="tile_ok">Added</string>
+    <string name="tile_missing">Not added. Tap to add it.</string>
 </resources>
